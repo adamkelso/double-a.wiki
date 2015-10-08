@@ -1,6 +1,4 @@
-# Enumerable
-
-In several programming languages, such as Java, C#, and others, an Enum is a very useful data structure for situation where a simple hash are called for. Unfortunately, PHP has no Enums natively. In light of that, Enumerable is a simple trait that provides a few convenient methods to a class of constants.
+In several programming languages, such as Java, C#, and others, an Enum is a very useful data structure for situations where a simple hash is called for. Unfortunately, PHP has no Enums natively. In light of that, Enumerable is a simple trait that provides a few convenient methods to a class of constants.
 
 ## API
 
@@ -44,7 +42,7 @@ echo Roles::keyByValue($user->role);
 
 Enums are basically a hash of keys and values. The major difference between an associate array and an enumerable hash is that the enum is globally available and is unchanging. Because of this, IDEs can offer code completion when working with Enumerable classes.
 
-Enums are incredibly useful in applications when a range of possible values are needed to delineate, but there isn't a big need for these values to be dynamic. In the example above, there are 4 role levels defined. Some applications require dynamic roles and permissions. However, most application do not. Most applications only require a handful of different levels and 4 integers can serve perfectly well to designate a hierarchy of permission level. We also included enough room between integers to add more roles if it turns out we need them in the future.
+Enums are incredibly useful in applications when a range of possible values are needed to delineate, but there isn't a big need for these values to be dynamic. In the example above, there are 4 role levels defined. Some applications require dynamic roles and permissions. However, most application do not. Most applications only require a handful of different levels and 4 integers can serve perfectly well to designate a hierarchy. We also included enough room between integers to add more roles if it turns out we need them in the future.
 
 A more universal example may be for status. Say we have an application that takes orders. Each order can have one of a handful of statuses that have no need to be dynamic. The following example class can give an idea of the statuses and includes a short explanation of each.
 
@@ -53,8 +51,8 @@ class OrderStatus
   use Enumerable;
   
   const Placed = 1;    // A customer has placed an order.
-  const Confirmed = 2; // The warehouse has confirmed the order is received.
-  const Warehouse = 3; // The warehouse is gathering the items of the order.
+  const Confirmed = 2; // The warehouse has confirmed the order is received and fillable.
+  const Warehouse = 3; // The warehouse is gathering the requested items for the order.
   const Packaged = 4;  // The order has been packaged up and is waiting for the courier.
   const Enroute = 5;   // The order has been shipped.
   const Delivered = 6; // The courier has confirmed the order's delivery.
@@ -95,7 +93,7 @@ if($order->status == 'Enroute')
 if($order->status == OrderStatuses::Enroute)
 ```
 
-Though both pieces of code would need to be refactored with the new value, the Enumerable would throw a compiler error if the code is missed while the standard string would not. The compiler is your friend when code changes. Strings often times do not offer the same safety. This also demonstrates how comparing scalar values directly inline often leads to obfuscated or smelly code.
+Though both pieces of code would need to be refactored with the new value, the Enumerable would throw a compiler error if the conditional is missed in the refactor while the standard string would not. The compiler is your friend when code changes. Strings often times do not offer the same safety. This also demonstrates how comparing scalar values directly inline often leads to obfuscated or smelly code.
 
 ## Do Constants For Enumerable Have to Be Integers?
 
