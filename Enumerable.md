@@ -95,7 +95,7 @@ if($order->status == 'Enroute')
 if($order->status == OrderStatuses::Enroute)
 ```
 
-Though both pieces of code would need to be refactored with the new value, the Enumerable would throw a compiler error if the code is missed while the standard string would not. The compiler is your friend when code changes. Strings often times do not offer the same safety. This also demonstrates how scalar comparison often leads to obfuscated or smelly code.
+Though both pieces of code would need to be refactored with the new value, the Enumerable would throw a compiler error if the code is missed while the standard string would not. The compiler is your friend when code changes. Strings often times do not offer the same safety. This also demonstrates how comparing scalar values directly inline often leads to obfuscated or smelly code.
 
 ## Do Constants For Enumerable Have to Be Integers?
 
