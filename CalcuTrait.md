@@ -152,7 +152,100 @@ This allows attributes matching the keys of the array to be dynamically set on t
 
 ### Isset
 
-The magic method ```__isset()``` is also provided to make it easy to know if a value is available on a class as either an attribute, a method, or an index of a ```$_settable``` array on the class with something other than ```null``` as its value. The method returns a simple boolean.
+The magic method ```__isset()``` is also provided to make it easy to know if a value is available on a class as either an attribute, a method, or an index of a ```$_settable``` array on the class with something other than ```null``` as its value. The method returns a simple boolean. You can also use ```isset()``` to determine if a method should change the way it derives an attribute. For example:
+
+```php
+class Example {
+    use CalcuTrait;
+    
+    private $_settable = [
+        'some_attribute' => null,
+        'second_value' => null
+    ];
+    
+    private function derived()
+    {
+        if(isset($this->some_attribute))
+        {
+            return $this->some_attribute * 5;
+        }
+        
+        return 'some other value';
+    }
+}
+
+// later in the code an instance of Example
+if(isset($obj->second_value))
+{
+    // do something here
+}
+```
+
+### AfterCalc
+
+A convenience method can be placed on the class using CalcuTrait called ```AfterCalc()```. AfterCalc allows you to transform the value your methods return before they are cached. For example, if you're calculating currency like the examples above, you may want to round off floats to two decimal places.
+
+```php
+class AfterCalcExample {
+    use CalcuTrait;
+    
+    private $_settable = [
+        'first' => null,
+        'second' => null,
+        'third' => null
+    ];
+    
+    private AfterCalc($value)
+    {
+        // rounds to nearest .01
+        return round($value, 2);
+    }
+    
+    private function primary($first, $second)
+    {
+        return $first / $second;
+    }
+}
+
+$obj = new AfterCalcExample();
+$obj->first = 7;
+$obj->second = 32;
+
+echo $obj->primary; // 0.22
+```
+
+```AfterCalc()``` is only run on methods dynamically called from CalcuTrait. Any methods you call directly either from inside or outside the class will not be transformed.
+
+### leaveCacheOnSet
+
+By default all cached values are emptied from an object whenever a ```$_settable``` array key is set. This is simply because the assumption is that whenever a value is reset, the calculated values will no longer be valid. However, if you would prefer the cached values to not be emptied, you can include an attribute on the class called ```leaveCacheOnSet``` and set it to ```true```.
+
+```php
+class LeaveCacheExample {
+    use CalcuTrait;
+    private leaveCacheOnSet = true;
+    
+    private $_settable = [
+        'first_value' => null,
+        'second_value' => null
+    ];
+    
+    private function derived($first_value)
+    {
+        return $first_value * 21;
+    }
+}
+
+$obj = new LeaveCacheExample();
+$obj->first_value = 15;
+// isset($obj->derived) returns false
+
+$der = $obj->derived; // $der == 315
+// isset($obj->derived) returns true
+
+$obj->second_value = 'some new value';
+// isset($obj->derived) returns true
+```
 
 ## Exceptions
 
